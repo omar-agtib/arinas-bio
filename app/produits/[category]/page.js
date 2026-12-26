@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { use, useMemo, useState } from "react";
 import { notFound } from "next/navigation";
 import { useI18n } from "@/lib/i18n";
 import { getCategory, getProductsByCategory } from "@/lib/data";
@@ -14,8 +14,9 @@ const PRICE_BANDS = [
 ];
 
 export default function CategoryPage({ params }) {
+  const { category: categorySlug } = use(params);
   const { t, lang } = useI18n();
-  const category = getCategory(params.category);
+  const category = getCategory(categorySlug);
   const [band, setBand] = useState("all");
 
   const products = useMemo(() => {
@@ -30,15 +31,20 @@ export default function CategoryPage({ params }) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:px-6">
       <nav className="mb-2 text-sm text-ink/50">
-        <span>{t("nav_shop")}</span> / <span className="text-ink">{category[`name_${lang}`]}</span>
+        <span>{t("nav_shop")}</span> /{" "}
+        <span className="text-ink">{category[`name_${lang}`]}</span>
       </nav>
       <h1 className="font-display text-3xl font-bold text-sage-deep md:text-4xl">
         {category[`name_${lang}`]}
       </h1>
-      <p className="mt-2 max-w-prose text-ink/65">{category[`blurb_${lang}`]}</p>
+      <p className="mt-2 max-w-prose text-ink/65">
+        {category[`blurb_${lang}`]}
+      </p>
 
       <div className="mt-6 flex flex-wrap items-center gap-2">
-        <span className="text-sm font-semibold text-ink/60">{t("filter_price")}:</span>
+        <span className="text-sm font-semibold text-ink/60">
+          {t("filter_price")}:
+        </span>
         {PRICE_BANDS.map((b) => (
           <button
             key={b.key}
